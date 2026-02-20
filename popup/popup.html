@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ADA Accessibility Scanner</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-logo">
+        <img src="../icons/icon48.png" alt="ADA Scanner" width="28" height="28">
+        <h1>ADA Scanner</h1>
+      </div>
+      <span class="badge">WCAG 2.1 AA</span>
+    </header>
+
+    <!-- Pre-scan state -->
+    <div id="pre-scan" class="panel">
+      <p class="description">Analyze the current page for ADA/WCAG accessibility issues and get actionable fix recommendations.</p>
+      <button id="scan-btn" class="btn-primary">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M11 11L14.5 14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        Run Accessibility Scan
+      </button>
+    </div>
+
+    <!-- Loading state -->
+    <div id="loading" class="panel hidden">
+      <div class="spinner-container">
+        <div class="spinner"></div>
+        <p class="loading-text">Scanning page for accessibility issues...</p>
+        <p class="loading-sub">This may take a few seconds for complex pages</p>
+      </div>
+    </div>
+
+    <!-- Error state -->
+    <div id="error" class="panel hidden">
+      <div class="error-box">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <circle cx="10" cy="10" r="9" stroke="#ef4444" stroke-width="2"/>
+          <path d="M10 6V11" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="10" cy="14" r="1" fill="#ef4444"/>
+        </svg>
+        <p id="error-message">An error occurred during the scan.</p>
+      </div>
+      <button id="retry-btn" class="btn-secondary">Try Again</button>
+    </div>
+
+    <!-- Results state -->
+    <div id="results" class="panel hidden">
+      <!-- Score card -->
+      <div class="score-card">
+        <div class="score-visual">
+          <div id="score-ring" class="score-ring">
+            <svg viewBox="0 0 120 120">
+              <circle class="score-ring-bg" cx="60" cy="60" r="52" />
+              <circle id="score-ring-fill" class="score-ring-fill" cx="60" cy="60" r="52" />
+            </svg>
+            <div class="score-inner">
+              <span id="score-grade" class="score-grade">—</span>
+              <span id="score-number" class="score-number">—</span>
+            </div>
+          </div>
+        </div>
+        <div class="score-details">
+          <div class="score-label">Accessibility Score</div>
+          <div id="score-summary" class="score-summary"></div>
+          <div class="stats-row">
+            <div class="stat">
+              <span class="stat-count" id="stat-violations">0</span>
+              <span class="stat-label">Violations</span>
+            </div>
+            <div class="stat">
+              <span class="stat-count" id="stat-passes">0</span>
+              <span class="stat-label">Passed</span>
+            </div>
+            <div class="stat">
+              <span class="stat-count" id="stat-incomplete">0</span>
+              <span class="stat-label">Needs Review</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Impact summary bar -->
+      <div class="impact-bar">
+        <div class="impact-segment impact-critical" id="bar-critical" title="Critical"></div>
+        <div class="impact-segment impact-serious" id="bar-serious" title="Serious"></div>
+        <div class="impact-segment impact-moderate" id="bar-moderate" title="Moderate"></div>
+        <div class="impact-segment impact-minor" id="bar-minor" title="Minor"></div>
+      </div>
+      <div class="impact-legend">
+        <span class="legend-item"><span class="legend-dot critical"></span>Critical</span>
+        <span class="legend-item"><span class="legend-dot serious"></span>Serious</span>
+        <span class="legend-item"><span class="legend-dot moderate"></span>Moderate</span>
+        <span class="legend-item"><span class="legend-dot minor"></span>Minor</span>
+      </div>
+
+      <!-- Filter tabs -->
+      <div class="filter-tabs">
+        <button class="filter-tab active" data-filter="all">All</button>
+        <button class="filter-tab" data-filter="critical">Critical</button>
+        <button class="filter-tab" data-filter="serious">Serious</button>
+        <button class="filter-tab" data-filter="moderate">Moderate</button>
+        <button class="filter-tab" data-filter="minor">Minor</button>
+      </div>
+
+      <!-- Violations list -->
+      <div id="violations-list" class="violations-list">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- No violations -->
+      <div id="no-violations" class="no-violations hidden">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+          <circle cx="20" cy="20" r="18" stroke="#22c55e" stroke-width="2"/>
+          <path d="M12 20L18 26L28 14" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <p>No violations found matching this filter!</p>
+      </div>
+
+      <!-- Actions -->
+      <div class="actions">
+        <button id="export-btn" class="btn-secondary">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M7 1V9M7 9L4 6M7 9L10 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M1 10V12C1 12.5523 1.44772 13 2 13H12C12.5523 13 13 12.5523 13 12V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          Export Report
+        </button>
+        <button id="rescan-btn" class="btn-primary btn-sm">
+          Re-scan Page
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "ada-accessibility-scanner",
+  "version": "1.0.0",
+  "description": "Chrome extension for ADA/WCAG accessibility scanning",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.js",
+    "postinstall": "node scripts/build.js"
+  },
+  "dependencies": {
+    "axe-core": "^4.10.0"
+  }
+}
