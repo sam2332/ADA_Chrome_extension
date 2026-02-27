@@ -14,9 +14,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const retryBtn = document.getElementById('retry-btn');
   const rescanBtn = document.getElementById('rescan-btn');
   const exportBtn = document.getElementById('export-btn');
+  const highlightBtn = document.getElementById('highlight-btn');
   const errorMessage = document.getElementById('error-message');
 
   let lastResults = null;
+  let highlightsActive = false;
 
   // ===== State Management =====
   function showPanel(panel) {
@@ -29,6 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
   retryBtn.addEventListener('click', runScan);
   rescanBtn.addEventListener('click', runScan);
   exportBtn.addEventListener('click', exportReport);
+  highlightBtn.addEventListener('click', toggleHighlights);
 
   // Filter tabs
   document.querySelectorAll('.filter-tab').forEach(tab => {
@@ -42,6 +45,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // ===== Run Scan =====
   async function runScan() {
     showPanel(loading);
+    highlightsActive = false;
+    highlightBtn.classList.remove('active');
+    highlightBtn.innerHTML = highlightBtn.innerHTML.replace('Hide on Page', 'Show on Page');
 
     try {
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -315,6 +321,45 @@ document.addEventListener('DOMContentLoaded', () => {
       noViolations.classList.remove('hidden');
     } else {
       noViolations.classList.add('hidden');
+    }
+  }
+
+  // ===== Highlight on Page =====
+  async function toggleHighlights() {
+    if (!lastResults) return;
+
+    try {
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      if (!tab) return;
+
+      if (highlightsActive) {
+        await chrome.tabs.sendMessage(tab.id, { action: 'clearHighlights' });
+        highlightsActive = false;
+        highlightBtn.classList.remove('active');
+        highlightBtn.innerHTML = highlightBtn.innerHTML.replace('Hide on Page', 'Show on Page');
+      } else {
+        // Inject highlighter CSS and JS directly from popup
+        await chrome.scripting.insertCSS({
+          target: { tabId: tab.id },
+          files: ['content/highlighter.css']
+        });
+        await chrome.scripting.executeScript({
+          target: { tabId: tab.id },
+          files: ['content/highlighter.js']
+        });
+
+        // Send violations to the content script
+        await chrome.tabs.sendMessage(tab.id, {
+          action: 'highlightViolations',
+          violations: lastResults.violations || []
+        });
+
+        highlightsActive = true;
+        highlightBtn.classList.add('active');
+        highlightBtn.innerHTML = highlightBtn.innerHTML.replace('Show on Page', 'Hide on Page');
+      }
+    } catch (err) {
+      console.error('Highlight toggle failed:', err);
     }
   }
 

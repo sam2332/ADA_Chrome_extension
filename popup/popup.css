@@ -607,3 +607,31 @@ body::-webkit-scrollbar-thumb:hover {
 
 .score-f .score-ring-fill { stroke: #ef4444; }
 .score-f .score-grade { color: #ef4444; }
+
+/* ===== Highlight Button ===== */
+.btn-highlight {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fbbf24;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-highlight:hover {
+  background: #fde68a;
+  border-color: #f59e0b;
+}
+
+.btn-highlight.active {
+  background: #92400e;
+  color: #fef3c7;
+  border-color: #92400e;
+}
