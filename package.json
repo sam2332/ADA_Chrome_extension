@@ -1,6 +1,6 @@
 {
   "name": "ada-accessibility-scanner",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Chrome extension for ADA/WCAG accessibility scanning",
   "private": true,
   "scripts": {
