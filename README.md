@@ -13,18 +13,85 @@ A Chrome extension that runs comprehensive ADA/WCAG 2.1 AA accessibility scans o
 - **Impact Distribution Bar** — Horizontal severity breakdown showing the ratio of critical, serious, moderate, and minor violations
 - **Export Reports** — Download a plain-text accessibility report with all findings
 
-## Install from a Release (Recommended)
+## Installation
 
-Download one of the pre-built `.zip` releases from the [Releases page](../../releases) and follow the sideloading tutorial below — no build tools required.
+No coding experience required — just download, extract, and load into Chrome.
 
-## Build from Source
+### Step 1 — Download the extension
 
-If you want to modify the extension or build it yourself:
+1. Go to the Releases page/sidebar menu on GitHub.
+2. Find the latest release at the top of the list.
+3. Under **Assets**, click the file named **`ada-accessibility-scanner-x.x.x.zip`** to download it (the numbers are the version, e.g. `1.0.0`).
+
+### Step 2 — Extract to a permanent folder
+
+The extension files need to live in a folder on your computer. Chrome reads from this folder every time you open the browser, so **do not delete or move it after loading**.
+
+**Windows:**
+
+1. Create a folder where the extension will live, for example:
+   `C:\Users\YourName\ChromeExtensions\ada-scanner`
+2. Right-click the downloaded `.zip` file and choose **Extract All…**
+3. Set the destination to the folder you just created.
+4. Click **Extract**.
+5. Open the folder and make sure you can see files like `manifest.json` directly inside it (not inside an extra sub-folder).
+
+**Mac / Linux:**
+
+1. Create a folder, for example:
+   `~/ChromeExtensions/ada-scanner`
+2. Double-click the `.zip` to extract it (or run `unzip` in a terminal).
+3. Move the extracted files into the folder you created.
+4. Make sure `manifest.json` is directly inside that folder.
+
+> **Tip:** Pick a location you won't accidentally delete, like a `ChromeExtensions` folder in your home directory. If you delete or move the folder later, Chrome will disable the extension until you re-load it.
+
+### Step 3 — Load the extension into Chrome
+
+1. Open Google Chrome.
+2. Type **`chrome://extensions`** into the address bar and press Enter.
+3. In the top-right corner of the page, flip the **Developer mode** toggle to **ON**.
+   A few new buttons will appear at the top of the page.
+4. Click the **Load unpacked** button (top-left).
+5. A folder picker will open. Navigate to the folder where you extracted the files (the one that contains `manifest.json`) and select it.
+6. The extension will appear in the list — you should see **"ADA Accessibility Scanner"** with its version number.
+
+### Step 4 — Pin the extension to your toolbar
+
+The extension icon might be hidden by default. To keep it visible:
+
+1. Click the **puzzle-piece icon** (🧩) in the Chrome toolbar (top-right area, near your profile picture).
+2. Find **ADA Accessibility Scanner** in the dropdown list.
+3. Click the **pin icon** (📌) next to it.
+4. The extension icon will now always be visible in your toolbar.
+
+You're all set! Jump to the [Usage](#usage) section to start scanning pages.
+
+### Updating to a New Version
+
+1. Download the new `.zip` from the [Releases page](../../releases).
+2. Extract it into the **same folder** you used before, replacing the old files.
+3. Go to **`chrome://extensions`** and click the **reload ↻** button on the ADA Accessibility Scanner card.
+
+### Troubleshooting
+
+| Problem | Solution |
+|---------|----------|
+| "Load unpacked" button is missing | Make sure **Developer mode** is turned on (toggle in top-right corner of `chrome://extensions`). |
+| "Manifest file is missing or unreadable" | You selected the wrong folder. Make sure you pick the folder that directly contains `manifest.json` — not the `.zip` file, and not a parent folder. |
+| Extension disappears after restarting Chrome | The folder you extracted to was deleted or moved. Extract again to a permanent location and re-load. |
+| Extension doesn't appear in the toolbar | Click the puzzle-piece icon and pin it (see Step 4 above). |
+| Scan button does nothing or shows an error | The extension cannot scan browser-internal pages like `chrome://`, `chrome://extensions`, or the Chrome Web Store. Navigate to a regular website first. |
+
+---
+
+## Build from Source (Developers)
+
+If you want to modify the code or contribute:
 
 ### Prerequisites
 
 - [Node.js](https://nodejs.org/) 18 or later
-- npm (included with Node.js)
 
 ### Steps
 
@@ -40,56 +107,9 @@ npm install
 node scripts/generate-icons.js
 ```
 
-The extension is now ready to sideload. The `lib/axe.min.js` file is created automatically by the build step.
+Then follow **Step 3** above to load the project folder as an unpacked extension.
 
-## Sideloading the Extension (Developer Mode)
-
-Chrome does not allow installing extensions outside the Chrome Web Store without enabling Developer Mode. Follow these steps to load the extension manually.
-
-### Option A — Load from source (unpacked folder)
-
-Use this if you cloned the repo and ran the build steps above.
-
-1. Open Chrome and go to **`chrome://extensions`** (type it into the address bar).
-2. Turn on the **Developer mode** toggle in the top-right corner of the page.
-3. Click the **Load unpacked** button that appears in the top-left toolbar.
-4. In the folder picker, navigate to the root of this project (the folder that contains `manifest.json`) and select it.
-5. The extension will appear in the list with its name, version, and an **ID**. A small puzzle-piece icon will also appear in the Chrome toolbar.
-
-### Option B — Load from a release `.zip`
-
-Use this if you downloaded a release zip from the Releases page.
-
-1. Download the latest `ada-accessibility-scanner-x.x.x.zip` from the [Releases page](../../releases).
-2. Extract the zip to a folder on your computer (e.g. `C:\Extensions\ada-scanner` or `~/extensions/ada-scanner`).
-   > **Important:** Chrome needs the extracted folder — do not point it at the `.zip` file itself.
-3. Open Chrome and go to **`chrome://extensions`**.
-4. Turn on the **Developer mode** toggle in the top-right corner.
-5. Click **Load unpacked**.
-6. Select the **extracted folder** (the one containing `manifest.json`).
-7. The extension will appear and is ready to use.
-
-### Pin the Extension to the Toolbar
-
-After loading, the extension icon may be hidden behind the puzzle-piece menu.
-
-1. Click the **puzzle-piece icon** (Extensions) in the Chrome toolbar.
-2. Find **ADA Accessibility Scanner** in the list.
-3. Click the **pin icon** next to it so it stays visible in the toolbar.
-
-### Updating the Extension
-
-- **From source:** Pull the latest changes, run `npm install`, then go to `chrome://extensions` and click the **reload ↻** button on the extension card.
-- **From a release:** Download and extract the new release over the same folder, then click **reload ↻** on `chrome://extensions`.
-
-### Troubleshooting
-
-| Problem | Solution |
-|---------|----------|
-| "Load unpacked" button is missing | Make sure **Developer mode** is turned on (toggle in top-right). |
-| "Manifest file is missing or unreadable" | You selected the wrong folder. Select the folder that directly contains `manifest.json`. |
-| Extension doesn't appear in toolbar | Click the puzzle-piece icon and pin it (see above). |
-| Scan does nothing | The extension cannot scan `chrome://` pages, the Chrome Web Store, or other browser-internal pages. Navigate to a regular website first. |
+To reload after making changes, go to `chrome://extensions` and click the **reload ↻** button on the extension card.
 
 ## Usage
 
